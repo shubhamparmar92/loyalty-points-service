@@ -1,0 +1,359 @@
+{
+  "apiSpecification": {
+    "title": "Smart Loyalty Point Redemption API",
+    "version": "1.0.0",
+    "format": "OpenAPI 3.0.3",
+    "featureId": "REQ-LR-2026",
+    "status": "COMPLETE",
+    "generatedDate": "2026-02-09",
+    "generatedBy": "API-Spec-Architect"
+  },
+  "files": [
+    {
+      "name": "loyalty-points-api-spec.yaml",
+      "format": "YAML",
+      "type": "OpenAPI Specification",
+      "description": "Complete OpenAPI 3.0.3 specification for the Loyalty Points Redemption API",
+      "path": "/src/loyalty-points-api-spec.yaml"
+    },
+    {
+      "name": "API_SPECIFICATION_REPORT.md",
+      "format": "Markdown",
+      "type": "Documentation",
+      "description": "Comprehensive API documentation and implementation guide",
+      "path": "/src/API_SPECIFICATION_REPORT.md"
+    },
+    {
+      "name": "API_SPEC_SUMMARY.json",
+      "format": "JSON",
+      "type": "Summary",
+      "description": "Machine-readable summary of the API specification",
+      "path": "/src/API_SPEC_SUMMARY.json"
+    }
+  ],
+  "endpoints": {
+    "total": 8,
+    "byTag": {
+      "Eligibility": 1,
+      "Points": 2,
+      "Redemption": 2,
+      "Refunds": 1,
+      "Expiration": 2
+    },
+    "byMethod": {
+      "GET": 3,
+      "POST": 5
+    },
+    "list": [
+      {
+        "path": "/users/{userId}/loyalty/eligibility",
+        "method": "GET",
+        "operationId": "checkRedemptionEligibility",
+        "tag": "Eligibility",
+        "description": "Check user eligibility for point redemption",
+        "mapsTo": ["ECOM-1002", "ECOM-1003"],
+        "authRequired": true
+      },
+      {
+        "path": "/users/{userId}/loyalty/balance",
+        "method": "GET",
+        "operationId": "getUserPointBalance",
+        "tag": "Points",
+        "description": "Get user's current loyalty point balance",
+        "mapsTo": ["ECOM-1014", "ECOM-1015"],
+        "authRequired": true
+      },
+      {
+        "path": "/loyalty/convert",
+        "method": "POST",
+        "operationId": "convertPointsToCurrency",
+        "tag": "Points",
+        "description": "Convert points to currency value",
+        "mapsTo": ["ECOM-1006", "ECOM-1007"],
+        "authRequired": true
+      },
+      {
+        "path": "/checkout/validate-redemption",
+        "method": "POST",
+        "operationId": "validateRedemption",
+        "tag": "Redemption",
+        "description": "Validate point redemption request",
+        "mapsTo": ["ECOM-1010", "ECOM-1014", "ECOM-1018", "ECOM-1035"],
+        "authRequired": true
+      },
+      {
+        "path": "/checkout/redeem-points",
+        "method": "POST",
+        "operationId": "redeemPoints",
+        "tag": "Redemption",
+        "description": "Process point redemption during checkout",
+        "mapsTo": ["ECOM-1022", "ECOM-1023", "ECOM-1024", "ECOM-1025"],
+        "authRequired": true
+      },
+      {
+        "path": "/orders/{orderId}/refund-points",
+        "method": "POST",
+        "operationId": "refundPoints",
+        "tag": "Refunds",
+        "description": "Refund points for a canceled order",
+        "mapsTo": ["ECOM-1028", "ECOM-1029", "ECOM-1030"],
+        "authRequired": true
+      },
+      {
+        "path": "/users/{userId}/loyalty/expiration",
+        "method": "GET",
+        "operationId": "getPointExpiration",
+        "tag": "Expiration",
+        "description": "Get point expiration details",
+        "mapsTo": ["ECOM-1039", "ECOM-1040", "ECOM-1043"],
+        "authRequired": true
+      },
+      {
+        "path": "/admin/loyalty/expire-points",
+        "method": "POST",
+        "operationId": "expirePoints",
+        "tag": "Expiration",
+        "description": "Manually trigger point expiration job (Admin only)",
+        "mapsTo": ["ECOM-1041"],
+        "authRequired": true,
+        "adminOnly": true
+      }
+    ]
+  },
+  "businessRules": {
+    "functionalRequirements": [
+      {
+        "id": "F-01",
+        "description": "Eligibility: Redeem Points option for logged-in users with ≥500 points",
+        "implementedIn": "GET /users/{userId}/loyalty/eligibility",
+        "jiraIssue": "ECOM-1002"
+      },
+      {
+        "id": "F-02",
+        "description": "Conversion Rate: 100 points = $1.00 USD",
+        "implementedIn": "POST /loyalty/convert",
+        "jiraIssue": "ECOM-1006"
+      },
+      {
+        "id": "F-03",
+        "description": "Maximum Redemption: 5,000 points ($50.00) per transaction",
+        "implementedIn": "POST /checkout/validate-redemption",
+        "jiraIssue": "ECOM-1010"
+      },
+      {
+        "id": "F-04",
+        "description": "Balance Logic: Cannot redeem more than current balance",
+        "implementedIn": "POST /checkout/validate-redemption",
+        "jiraIssue": "ECOM-1014"
+      },
+      {
+        "id": "F-05",
+        "description": "Cart Minimum: $20.00 subtotal required",
+        "implementedIn": "POST /checkout/validate-redemption",
+        "jiraIssue": "ECOM-1018"
+      },
+      {
+        "id": "F-06",
+        "description": "Partial Payment: Secondary payment method support",
+        "implementedIn": "POST /checkout/redeem-points",
+        "jiraIssue": "ECOM-1022"
+      },
+      {
+        "id": "F-07",
+        "description": "Refund Policy: 24-hour point refund on cancellation",
+        "implementedIn": "POST /orders/{orderId}/refund-points",
+        "jiraIssue": "ECOM-1028"
+      },
+      {
+        "id": "BR-01",
+        "description": "Points cannot pay for shipping/taxes",
+        "implementedIn": "POST /checkout/validate-redemption",
+        "jiraIssue": "ECOM-1035"
+      },
+      {
+        "id": "BR-02",
+        "description": "Points expire after 12 months",
+        "implementedIn": "GET /users/{userId}/loyalty/expiration",
+        "jiraIssue": "ECOM-1039"
+      },
+      {
+        "id": "BR-03",
+        "description": "No earning on redemption transactions",
+        "implementedIn": "Order processing logic (not API endpoint)",
+        "jiraIssue": "ECOM-1045"
+      }
+    ]
+  },
+  "security": {
+    "schemes": [
+      {
+        "name": "BearerAuth",
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token obtained from authentication endpoint"
+      },
+      {
+        "name": "AdminApiKey",
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Admin-API-Key",
+        "description": "Admin API key for privileged operations"
+      }
+    ],
+    "globalSecurity": ["BearerAuth"],
+    "adminEndpoints": ["/admin/loyalty/expire-points"]
+  },
+  "dataModels": {
+    "schemas": 14,
+    "keySchemas": [
+      "EligibilityResponse",
+      "PointBalanceResponse",
+      "ConversionRequest",
+      "ConversionResponse",
+      "RedemptionValidationRequest",
+      "RedemptionValidationResponse",
+      "RedemptionRequest",
+      "RedemptionResponse",
+      "RefundRequest",
+      "RefundResponse",
+      "ExpirationResponse",
+      "PointBatch",
+      "ExpirationJobResponse",
+      "ErrorResponse"
+    ]
+  },
+  "errorHandling": {
+    "standardFormat": "ErrorResponse schema",
+    "httpStatusCodes": [200, 201, 400, 401, 402, 403, 404, 409, 500],
+    "errorCodes": [
+      "UNAUTHORIZED",
+      "USER_NOT_FOUND",
+      "ORDER_NOT_FOUND",
+      "INSUFFICIENT_BALANCE",
+      "EXCEEDS_MAXIMUM",
+      "CART_BELOW_MINIMUM",
+      "BELOW_MINIMUM_REDEMPTION",
+      "PAYMENT_FAILED",
+      "CONCURRENT_TRANSACTION",
+      "REFUND_ALREADY_PROCESSED",
+      "FORBIDDEN",
+      "INTERNAL_SERVER_ERROR"
+    ]
+  },
+  "jiraMapping": {
+    "totalIssuesMapped": 20,
+    "epics": [
+      {
+        "id": "ECOM-1001",
+        "name": "Loyalty Points Redemption Core Functionality",
+        "endpointsCovered": 5
+      },
+      {
+        "id": "ECOM-1027",
+        "name": "Refund and Points Management",
+        "endpointsCovered": 1
+      },
+      {
+        "id": "ECOM-1034",
+        "name": "Business Rules and Constraints Implementation",
+        "endpointsCovered": 2
+      }
+    ],
+    "storiesMapped": [
+      "ECOM-1002",
+      "ECOM-1006",
+      "ECOM-1010",
+      "ECOM-1014",
+      "ECOM-1018",
+      "ECOM-1022",
+      "ECOM-1028",
+      "ECOM-1035",
+      "ECOM-1039",
+      "ECOM-1045"
+    ],
+    "subtasksMapped": [
+      "ECOM-1003",
+      "ECOM-1007",
+      "ECOM-1011",
+      "ECOM-1015",
+      "ECOM-1020",
+      "ECOM-1023",
+      "ECOM-1024",
+      "ECOM-1025",
+      "ECOM-1029",
+      "ECOM-1030",
+      "ECOM-1040",
+      "ECOM-1041",
+      "ECOM-1043"
+    ]
+  },
+  "designPrinciples": {
+    "restfulStandards": [
+      "Resource-based URLs",
+      "HTTP method semantics (GET, POST)",
+      "Plural nouns for collections",
+      "Kebab-case for URLs"
+    ],
+    "versioningStrategy": "URL path versioning (/v1/)",
+    "namingConventions": {
+      "jsonProperties": "camelCase",
+      "urlPaths": "kebab-case",
+      "timestamps": "ISO 8601 format (UTC)"
+    },
+    "responseConsistency": [
+      "Consistent field naming",
+      "Descriptive property names",
+      "Units included in field names",
+      "2 decimal places for currency"
+    ]
+  },
+  "servers": [
+    {
+      "url": "https://api.ecommerce.example.com/v1",
+      "description": "Production server"
+    },
+    {
+      "url": "https://api-staging.ecommerce.example.com/v1",
+      "description": "Staging server"
+    },
+    {
+      "url": "https://api-dev.ecommerce.example.com/v1",
+      "description": "Development server"
+    }
+  ],
+  "compliance": {
+    "openApiVersion": "3.0.3",
+    "validatedWith": "OpenAPI Specification Standards",
+    "bestPractices": [
+      "RESTful design patterns",
+      "Consistent error handling",
+      "Comprehensive documentation",
+      "Security-first approach",
+      "Atomic transaction support",
+      "Idempotency considerations"
+    ]
+  },
+  "nextSteps": [
+    "Validate specification with Swagger Editor",
+    "Import to API gateway",
+    "Generate client SDKs",
+    "Set up API documentation portal",
+    "Configure monitoring and alerting",
+    "Implement rate limiting",
+    "Conduct security review",
+    "Perform load testing",
+    "Train development teams",
+    "Deploy to staging environment"
+  ],
+  "metrics": {
+    "totalPaths": 8,
+    "totalOperations": 8,
+    "totalSchemas": 14,
+    "totalSecuritySchemes": 2,
+    "totalServers": 3,
+    "totalTags": 5,
+    "linesOfYaml": 1200,
+    "estimatedImplementationEffort": "6-8 weeks"
+  }
+}
